@@ -2,9 +2,9 @@
 
 O Defaulter Gauge é uma demonstração acadêmica que estima a probabilidade de inadimplência no mês seguinte a partir do histórico recente do cartão. O modelo usa proporções financeiras e histórico de atrasos. A interface recebe os valores em reais, e o cálculo usa a mesma unidade em todos os campos monetários.
 
-## Cartilha e glossário
+## Referência do código
 
-Abra [docs/index.html](docs/index.html) no navegador para consultar a cartilha, buscar termos e filtrar por categoria. Para editar o conteúdo, abra esse mesmo arquivo no VS Code. As definições ficam na lista `id="termos"`. A cartilha funciona localmente, sem instalar dependências ou iniciar o aplicativo de previsão.
+Abra [docs/REFERENCIA.md](docs/REFERENCIA.md) no VS Code e use o painel **Outline** (Estrutura) para navegar pelos módulos, classes e funções. O arquivo reúne assinaturas, links para o código, o fluxo de treinamento e previsão e um roteiro de estudo para o portfólio.
 
 ## Executar localmente
 
