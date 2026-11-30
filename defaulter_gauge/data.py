@@ -37,6 +37,24 @@ def uci_history(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def validate(frame: pd.DataFrame) -> pd.DataFrame:
+    """Normaliza e valida o dataset da base UCI 350.
+
+    - A coluna "default payment next month" é renomeada para ``default_next_month``;
+    - DataFrame é limitado às colunas esperadas.
+    - Eventuais strings são convertidas para valores numéricos
+    Caso a função não encontre exatamente 30.000 registros com IDs únicos, dados completos e a
+    distribuição esperada das classes (adimplente x inadimplente), uma exceção ``ValueError`` é lançada.
+
+    Args:
+        frame: DataFrame bruto obtido do ZIP/XLS oficial ou da biblioteca
+            ``ucimlrepo``.
+    Returns:
+        Um DataFrame normalizado contendo ID, variáveis preditoras e alvo.
+
+    Raises:
+        ValueError: Se houver dados incompletos, IDs duplicados, linhas ou
+            classes com quantidade diferente da esperada.
+    """
     frame = frame.rename(columns={ORIGINAL_TARGET: TARGET}).loc[:, ['ID', *PREDICTORS, TARGET]]
     frame = frame.apply(pd.to_numeric, errors='raise')
     if len(frame) != 30_000 or frame.isna().any().any() or not frame['ID'].is_unique:
