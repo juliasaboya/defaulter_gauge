@@ -7,6 +7,7 @@ from zipfile import BadZipFile, ZipFile
 import pandas as pd
 import requests
 import xlrd
+from xlrd.biffh import XLRDError
 from ucimlrepo import fetch_ucirepo
 
 from .features import BILL, DELAY, LIMIT, PAID
@@ -76,7 +77,7 @@ def read_zip(content: bytes) -> pd.DataFrame:
             header = sheet.row_values(row)
             if {'ID', 'LIMIT_BAL', ORIGINAL_TARGET}.issubset(header):
                 records = (sheet.row_values(index) for index in range(row + 1, sheet.nrows))
-                return pd.DataFrame(records, columns=header)
+                return pd.DataFrame(records, columns=list(header))
     raise ValueError('Cabeçalho do XLS da UCI não encontrado.')
 
 
@@ -86,12 +87,14 @@ def download() -> None:
         response.raise_for_status()
         frame = validate(read_zip(response.content))
         source = 'ZIP/XLS oficial da UCI'
-    except (requests.RequestException, BadZipFile, xlrd.XLRDError, ValueError, KeyError) as error:
+    except (requests.RequestException, BadZipFile, XLRDError, ValueError, KeyError) as error:
         print(f'Falha no ZIP/XLS ({error}). Tentando a biblioteca oficial ucimlrepo.')
         try:
             dataset = fetch_ucirepo(id=350)
         except ConnectionError as exc:
             raise SystemExit(f'Não foi possível obter a base oficial da UCI: {exc}') from exc
+        if dataset.data is None or dataset.data.original is None:
+            raise ValueError('A biblioteca ucimlrepo não retornou os dados originais da UCI.')
         # A versão tabular também usa os nomes X1–X23 em algumas distribuições.
         aliases = {f'X{i}': name for i, name in enumerate(PREDICTORS, 1)}
         frame = validate(dataset.data.original.rename(columns={**aliases, 'Y': TARGET}))
