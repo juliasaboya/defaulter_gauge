@@ -29,19 +29,22 @@ SEED = 42
 def evaluate(y, probability) -> dict:
     predicted = classify(probability)
     return {
-        'roc_auc': roc_auc_score(y, probability),
-        'average_precision': average_precision_score(y, probability),
-        'brier': brier_score_loss(y, probability),
-        'accuracy': accuracy_score(y, predicted),
+        'roc_auc': roc_auc_score(y, probability), # capacidade de distinguir as classes
+        'average_precision': average_precision_score(y, probability), # capacidade de priorizar incidência de inadimplentes
+        'brier': brier_score_loss(y, probability), # menor erro probabilístico
+        'accuracy': accuracy_score(y, predicted), # inferências corretas / total de inferências
         'balanced_accuracy': balanced_accuracy_score(y, predicted),
         'precision': precision_score(y, predicted, zero_division=0),
-        'recall': recall_score(y, predicted, zero_division=0),
+        'recall': recall_score(y, predicted, zero_division=0), # 
         'f1': f1_score(y, predicted, zero_division=0),
         'confusion_matrix': confusion_matrix(y, predicted, labels=[0, 1]).tolist(),
     }
 
 
 def folds():
+    """
+    Cria 5 divisórias no dataset e aleatoriza a ordem dos registros.
+"""
     return StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
 
 
@@ -62,6 +65,12 @@ def candidate(groups, family, parameters):
 
 
 def rank(experiment):
+    """
+    Estabelece a classificação dos critérios:
+    - 1º Average Precision (AP)
+    - 2º ROC AUC (distinção de classes)
+    - 3º (-)Score Brier (menor erro probabilístico)
+    """
     return (
         experiment['development_average_precision_mean'], experiment['development_roc_auc_mean'],
         -experiment['development_brier_mean'],
@@ -69,6 +78,16 @@ def rank(experiment):
 
 
 def explore(x, y, no_delay):
+    """
+    Define as 6 configurações a serem testadas dentre as 15 combinações dos grupos de atributos.
+
+    - `var_smoothin`: hiperparâmetro de suavização da variância
+    - `n_bins`: quantidade de classificações usadas para discretizar os indicadores
+    - `alpha`: hiperparâmetro de suavização da frequência.
+
+    Em `scores.append(evaluate(y.iloc[validation_index], probability))` calculamos as métricas de cada fold
+
+"""
     settings = {
         'gaussian': [{'var_smoothing': value} for value in (1e-9, 0.01)],
         'categorical': [
@@ -93,6 +112,8 @@ def explore(x, y, no_delay):
                         cohort_scores.append(evaluate(y.iloc[validation_index][cohort], probability[cohort]))
                     experiments.append({
                         'groups': groups, 'family': family, 'parameters': parameters,
+
+                        # consolidação das métricas
                         **{
                             f'development_{metric}_mean': float(np.mean([score[metric] for score in scores]))
                             for metric in ('average_precision', 'roc_auc', 'brier', 'accuracy')
@@ -103,7 +124,7 @@ def explore(x, y, no_delay):
                         ])),
                     })
             print(f'Validação concluída: {" + ".join(groups)}', flush=True)
-    return sorted(experiments, key=rank, reverse=True)
+    return sorted(experiments, key=rank, reverse=True) # sorted utiliza `rank()` para saber o que comparar
 
 
 def legacy_features(frame):
