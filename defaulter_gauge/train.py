@@ -49,6 +49,10 @@ def folds():
 
 
 def candidate(groups, family, parameters):
+    """ 
+    `CalibratedClassifierCV`: corrigir eventual distorção entre probabilidade identificada e cenário real, 
+    aprendendo uma relação produzida entre eles.
+    """
     columns = [column for group in groups for column in GROUPS[group]]
     select = SelectIndicators(columns)
     if family == 'gaussian':
