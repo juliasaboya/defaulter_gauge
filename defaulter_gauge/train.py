@@ -183,7 +183,7 @@ def train() -> dict:
     probabilities = {name: model.predict_proba(x_test)[:, 1] for name, model in fitted.items()}
     probabilities.update(compare_legacy(development, test, y_train))
     prior = DummyClassifier(strategy='prior').fit(x_train, y_train)
-    probabilities['prior_baseline'] = prior.predict_proba(x_test)[:, 1]
+    probabilities['prior_baseline'] = np.asarray(prior.predict_proba(x_test))[:, 1]
     cohort_prior = np.full(no_delay_test.sum(), y_train[no_delay_train].mean())
     results = {
         'train_rows': len(development),
