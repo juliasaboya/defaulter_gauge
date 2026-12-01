@@ -53,7 +53,7 @@ def _change(values):
 def indicators(history: pd.DataFrame) -> pd.DataFrame:
     """Recebe pagamentos por mês de ocorrência, referentes à fatura anterior."""
     raw = history.loc[:, HISTORY].apply(pd.to_numeric, errors='raise').astype(float)
-    limit = raw[LIMIT].to_numpy()[:, None]
+    limit = raw.loc[:, [LIMIT]].to_numpy(dtype=float)
     bill = raw.loc[:, BILL].to_numpy()
     paid = raw.loc[:, PAID].to_numpy()
     delay = raw.loc[:, DELAY].to_numpy()
