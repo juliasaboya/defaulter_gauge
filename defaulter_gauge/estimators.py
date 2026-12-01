@@ -9,7 +9,11 @@ DELAY_SEVERITY = {f'atraso_{month}' for month in MONTHS}
 
 
 class SelectIndicators(TransformerMixin, BaseEstimator):
-    """Prioriza associação univariada e elimina redundâncias dentro das classes."""
+    """Prioriza associação univariada e elimina redundâncias dentro das classes.
+    
+    A eliminação de redundâncias se dá pela correlação de Spearman e é importante para evitar 
+    que valores repetitivos influenciem a decisão do modelo.
+    """
 
     def __init__(self, columns, max_correlation=0.85):
         self.columns = columns
